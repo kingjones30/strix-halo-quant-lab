@@ -1,8 +1,8 @@
 # Published models
 
-**181 repositories** — 150 ROCmFP4/ROCmFPX for AMD Strix Halo, 11 NVFP4 for NVIDIA, 20 other. **58,977 downloads** in the last 30 days.
+**182 repositories** — 151 ROCmFP4/ROCmFPX for AMD Strix Halo, 11 NVFP4 for NVIDIA, 20 other. **58,977 downloads** in the last 30 days.
 
-Generated from the Hugging Face API on 2026-12-03 by [`tools/gen_model_index.py`](tools/gen_model_index.py). Sizes are the sum of every file in the repository. Re-run the script to refresh.
+Generated from the Hugging Face API on 2026-12-04 by [`tools/gen_model_index.py`](tools/gen_model_index.py). Sizes are the sum of every file in the repository. Re-run the script to refresh.
 
 Full profile: [huggingface.co/kingjones777](https://huggingface.co/kingjones777)
 
@@ -48,7 +48,7 @@ Full profile: [huggingface.co/kingjones777](https://huggingface.co/kingjones777)
 | [`Qwen3.8-Flash-Next-Uncensored-ROCmFP4-STRIX_LEAN-GGUF`](https://huggingface.co/kingjones777/Qwen3.8-Flash-Next-Uncensored-ROCmFP4-STRIX_LEAN-GGUF) | [`orcarouter/Qwen3.8-Flash-Next-Uncensored`](https://huggingface.co/orcarouter/Qwen3.8-Flash-Next-Uncensored) | 99.3 GiB | single model, vision projector | 417 |
 | [`Ornith-1.5-35B-A3B-Abliterated-ROCmFP4-COHERENT-GGUF`](https://huggingface.co/kingjones777/Ornith-1.5-35B-A3B-Abliterated-ROCmFP4-COHERENT-GGUF) | [`PocketAiHub/Ornith-1.5-35B-A3B-Abliterated-GGUF`](https://huggingface.co/PocketAiHub/Ornith-1.5-35B-A3B-Abliterated-GGUF) | 19.3 GiB | single model, vision projector | 416 |
 | [`Qwen3.8-Flash-Next-Uncensored-ROCmFP4-FAST-imatrix-GGUF`](https://huggingface.co/kingjones777/Qwen3.8-Flash-Next-Uncensored-ROCmFP4-FAST-imatrix-GGUF) | [`orcarouter/Qwen3.8-Flash-Next-Uncensored`](https://huggingface.co/orcarouter/Qwen3.8-Flash-Next-Uncensored) | 88.8 GiB | single model, vision projector | 407 |
-| [`Flint-40B-A2.5B-ROCmFP4-GGUF`](https://huggingface.co/kingjones777/Flint-40B-A2.5B-ROCmFP4-GGUF) | [`RecursiveSI/flint`](https://huggingface.co/RecursiveSI/flint) | 96.0 GiB | 2 quant variants | 383 |
+| [`Flint-40B-A2.5B-ROCmFP4-GGUF`](https://huggingface.co/kingjones777/Flint-40B-A2.5B-ROCmFP4-GGUF) | [`RecursiveSI/flint`](https://huggingface.co/RecursiveSI/flint) | 117.8 GiB | 3 quant variants | 383 |
 | [`Inkling-2-Mini-ROCmFP4-GGUF`](https://huggingface.co/kingjones777/Inkling-2-Mini-ROCmFP4-GGUF) | [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | 14.2 GiB | single model | 367 |
 | [`UI-Mate-27B-ROCmFP4-STRIX-GGUF`](https://huggingface.co/kingjones777/UI-Mate-27B-ROCmFP4-STRIX-GGUF) | [`tencent/UI-Mate-27B`](https://huggingface.co/tencent/UI-Mate-27B) | 16.0 GiB | 2 quant variants, vision projector, speculative drafter | 357 |
 | [`KnowLine-31B-Gen1.5-ROCmFP4-GGUF`](https://huggingface.co/kingjones777/KnowLine-31B-Gen1.5-ROCmFP4-GGUF) | [`PelaAI/KnowLine-31B-Gen1.5`](https://huggingface.co/PelaAI/KnowLine-31B-Gen1.5) | 18.0 GiB | 2 quant variants, vision projector, speculative drafter | 357 |
@@ -162,6 +162,7 @@ Full profile: [huggingface.co/kingjones777](https://huggingface.co/kingjones777)
 | [`Granite-4.2-3B-ROCmFP4-COHERENT-GGUF`](https://huggingface.co/kingjones777/Granite-4.2-3B-ROCmFP4-COHERENT-GGUF) | [`ibm-granite/granite-4.2-3b`](https://huggingface.co/ibm-granite/granite-4.2-3b) | 2.0 GiB | single model | 15 |
 | [`Mellum2-12B-A2.5B-Thinking-ROCmFPX-Q8_0-AGENT-GGUF`](https://huggingface.co/kingjones777/Mellum2-12B-A2.5B-Thinking-ROCmFPX-Q8_0-AGENT-GGUF) | [`JetBrains/Mellum2-12B-A2.5B-Thinking`](https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Thinking) | 11.9 GiB | single model | 14 |
 | [`Granite-4.1-3B-ROCmFP4-GGUF`](https://huggingface.co/kingjones777/Granite-4.1-3B-ROCmFP4-GGUF) | [`ibm-granite/granite-4.1-3b`](https://huggingface.co/ibm-granite/granite-4.1-3b) | 1.8 GiB | single model | 8 |
+| [`Qwen4-35B-A3B-ROCmFP4-GGUF`](https://huggingface.co/kingjones777/Qwen4-35B-A3B-ROCmFP4-GGUF) | [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) | 32.3 GiB | 2 quant variants | 0 |
 
 ## NVFP4 — NVIDIA (vLLM / SGLang)
 
