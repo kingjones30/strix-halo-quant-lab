@@ -1,6 +1,6 @@
 # Strix Halo Quant Lab
 
-**Running large language models locally on AMD Ryzen AI Max+ 395 (Strix Halo) with ROCmFP4 4-bit quantization — measured benchmarks, build recipes, and 193 ready-to-run GGUF models.**
+**Running large language models locally on AMD Ryzen AI Max+ 395 (Strix Halo) with ROCmFP4 4-bit quantization — measured benchmarks, build recipes, and an index of every published model ([current counts](#published-models)).**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Hardware: Ryzen AI Max+ 395](https://img.shields.io/badge/hardware-Ryzen%20AI%20Max%2B%20395-ED1C24)](https://www.amd.com/en/products/processors/laptop/ryzen/ai-max.html)
@@ -11,11 +11,21 @@ This repository documents **which model architectures actually get faster when q
 
 The ROCmFP4 format is not mine — it comes from the [charlie12345/ROCmFPX](https://github.com/charlie12345/ROCmFPX) fork of llama.cpp. What's here is the measurement work, the build recipes, the architecture ports needed to make specific models load at all, and every published quantization.
 
-Every number below was measured on the same machine with the same binary. **Failures are included.**
+Every number below was measured on the same machine with the same binary, a build of the ROCmFPX fork. **Failures are included.**
+
+## Two programs run these files
+
+| | [Super Roc](https://github.com/kingjones30/superroc) | [ROCmFPX](https://github.com/charlie12345/ROCmFPX) fork of llama.cpp |
+|---|---|---|
+| What it is | My own engine for Strix Halo (previews for other AMD GPUs) | The fork the ROCmFP4 formats come from |
+| Models | The families in its [model table](https://github.com/kingjones30/superroc#models), among them Qwen4, Qwen3.8, Flint, Inkling 2, Muse Glimmer, Gemma 4 and LFM2.5 | Also the other architectures on this page, for example Granite, Laguna and Step |
+| Prompt caching | On by default, with and without a drafter: a second turn reads only the new words ([details](https://github.com/kingjones30/superroc/blob/main/docs/KV-CACHE.md)) | Depends on the build; with an MTP draft head it needs the [cache fix](#architecture-ports) below |
+
+Take Super Roc when it lists your model. Its newer speeds stand in its own repository and on the model pages; this page keeps the ROCmFPX measurements and recipes.
 
 ---
 
-## Quickstart — from zero to a running model
+## Quickstart — from zero to a running model, with the ROCmFPX fork
 
 Assumes Linux, ROCm 7.x, and a Ryzen AI Max+ 395 (or another gfx1151 part).
 
@@ -61,7 +71,7 @@ Then `curl http://localhost:8080/v1/chat/completions` like any OpenAI-compatible
 
 Because `Q4_0_ROCMFP4` is a genuinely new tensor type, not a relabeled standard one. In the fork's `ggml.h` it occupies enum value **100**; upstream llama.cpp's tensor-type enum ends in the 30s. A stock runtime reads tensor type 100, finds it past its own `GGML_TYPE_COUNT`, and rejects the file.
 
-Concretely: in the Granite-4.1-30b 4-bit build, **448 of 578 tensors** are type `Q4_0_ROCMFP4`. There is no metadata edit or repo tag that makes a stock runtime read them. You need the fork.
+Concretely: in the Granite-4.1-30b 4-bit build, **448 of 578 tensors** are type `Q4_0_ROCMFP4`. There is no metadata edit or repo tag that makes a stock runtime read them. You need the fork, or Super Roc for the families it runs.
 
 **Lemonade Server is the exception, and it is verified working.** AMD's own local server can be pointed at your own engine (`lemonade config set llamacpp.rocm_bin=/path/to/rocmfpx/llama-server`), so ROCmFP4 models serve through a standard OpenAI-compatible API. Measured 2026-08-17 on Lemonade 10.5.1: **98.5–101.6 tok/s** end-to-end for Ling-3.0-tiny FP4, against 105.2 tok/s for the same model on bare `llama-server` — the wrapper costs almost nothing. Full recipe, including two Lemonade path bugs whose error messages look like quantization failures: [`recipes/lemonade.md`](recipes/lemonade.md).
 
@@ -97,13 +107,13 @@ Single-stream decode, 128 GB unified memory, ROCm 7.2.4, median of 3 runs. These
 | Gemma-4-E2B | **80.9 tok/s** | MatFormer |
 | Gemma-4-E4B | **49.9 tok/s** | MatFormer |
 | Muse-Glimmer-30B | **15–39 tok/s** | with DFlash drafter; see the range caveat below |
-| Qwen3.8-27B | **30.3 tok/s** | with MTP draft head = **2.83×** over no drafter |
+| Qwen3.8-27B | **30.3 tok/s** | with MTP draft head: **2.25×** the same file without it (13.46), **2.83×** a Q4_K_M (10.70) |
 | Llama-4-Scout-17B-16E | **17.7 tok/s** | vision |
 | Granite-4.1-30b | **13.1 tok/s** | dense, 30B |
 
 **Speculative-decode throughput is workload-dependent — treat a single number as wrong.** Muse-Glimmer measures 15 tok/s on prose and 39 tok/s on code with the same binary and the same drafter, because draft acceptance depends on how predictable the output is. Quote a range or state the workload.
 
-**Always benchmark with the drafter the repo ships.** Benchmarking Qwen3.8-27B without its MTP head gives 13.8 tok/s instead of 38.3 — a number that is not wrong so much as measuring a configuration nobody runs.
+**Always benchmark with the drafter the repo ships.** Benchmarking Qwen3.8-27B without its MTP head gives 13.46 tok/s instead of 30.30 — a number that is not wrong so much as measuring a configuration nobody runs.
 
 ## Checking that a benchmark is actually complete
 
@@ -130,7 +140,7 @@ On Gemma-4-E2B the arithmetic returns 98.8% and 102% of "peak" — *above* the c
 Several models could not be quantized or loaded at all until the loader was fixed. These were the interesting problems:
 
 - **`bailingmoe3` (Ling-3.0-tiny)** — the in-tree implementation assumed `q_lora_rank=null`, which is true for Ling-3.0-flash but not for tiny, where it is 256. No GGUF of Ling-3.0-tiny could load, from anyone, until that was handled. **When the BF16 source fails the same way your quant does, the bug is in the loader, not the artifact.**
-- **Speculative decoding disabled prompt caching** — with an MTP draft head attached, the cache never hit, so every agentic turn reprocessed the full prompt: `prompt_n 8045`, `prompt_ms 27948`. Capturing the speculative state boundary inside the checkpoint fixed it to `prompt_n 4`, `prompt_ms 100`, gated byte-identical across 10 runs.
+- **Speculative decoding disabled prompt caching in the fork — fixed** — with an MTP draft head attached, the cache never hit, so every agentic turn reprocessed the full prompt: `prompt_n 8045`, `prompt_ms 27948`. Capturing the speculative state boundary inside the checkpoint fixed it to `prompt_n 4`, `prompt_ms 100`, gated byte-identical across 10 runs. The patch is on the [Qwen3.8-27B page](https://huggingface.co/kingjones777/Qwen3.8-27B-ROCmFP4-STRIX-MTP-GGUF).
 - **`Gemma4Assistant requires ctx_other`** — Gemma-4's shipped MTP drafter runs at `n_embd=256` against a 1536/2560-wide target and cannot currently be served. Documented rather than papered over; those speeds are not advertised.
 
 ## The working hypothesis
@@ -192,7 +202,7 @@ Build and runtime recipes — including the flags that are genuinely mandatory r
 
 ### What is ROCmFP4?
 
-A 4-bit quantization format using packed AMD FP4 blocks with UE4M3 scales, implemented in the ROCmFPX fork of llama.cpp. It targets AMD hardware directly rather than being a generic 4-bit scheme, which is why it can beat `Q4_K_M` on decode for some architectures — and why it does nothing for others.
+A 4-bit quantization format using packed AMD FP4 blocks with UE4M3 scales, first implemented in the ROCmFPX fork of llama.cpp. Super Roc reads it too. It targets AMD hardware directly rather than being a generic 4-bit scheme, which is why it can beat `Q4_K_M` on decode for some architectures — and why it does nothing for others.
 
 ### What is the difference between ROCmFP4 and ROCmFPX?
 

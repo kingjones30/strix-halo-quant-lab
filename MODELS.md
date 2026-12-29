@@ -8,7 +8,7 @@ Full profile: [huggingface.co/kingjones777](https://huggingface.co/kingjones777)
 
 ## ROCmFP4 / ROCmFPX — AMD Ryzen AI Max+ 395 (Strix Halo, gfx1151)
 
-> These files use the `Q4_0_ROCMFP4` / `Q*_0_ROCMFPX` tensor types, which are **not** stock llama.cpp quant types. They require a build of the [ROCmFPX fork](https://github.com/charlie12345/ROCmFPX) and will not load in upstream llama.cpp, Ollama, or LM Studio. See [recipes/quickstart.md](recipes/quickstart.md).
+> These files use the `Q4_0_ROCMFP4` / `Q*_0_ROCMFPX` tensor types, which are **not** stock llama.cpp quant types. [Super Roc](https://github.com/kingjones30/superroc) reads the 4-bit and 8-bit ones for the model families it lists; all of them load in a build of the [ROCmFPX fork](https://github.com/charlie12345/ROCmFPX). They will not load in upstream llama.cpp, Ollama, or LM Studio. See [recipes/quickstart.md](recipes/quickstart.md).
 
 | Model | Base model | Size | Contents | Downloads (30d) |
 |---|---|---:|---|---:|
