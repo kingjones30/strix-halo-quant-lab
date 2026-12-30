@@ -12,6 +12,7 @@ Dependency-free (stdlib only), same as bench/ab_bench.py.
 
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -21,10 +22,25 @@ API = "https://huggingface.co/api/models"
 GIB = 1024 ** 3
 
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "strix-halo-quant-lab-index"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+def get(url, tries=8):
+    """One API call. Waits and asks again when the API is busy or limits the rate (HTTP 429, 5xx)."""
+    req = urllib.request.Request(url, headers={"User-Agent": "model-index/1.0"})
+    for n in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if n == tries or not (e.code == 429 or e.code >= 500):
+                raise
+            after = e.headers.get("Retry-After") or ""
+            wait = min(int(after), 300) if after.isdigit() else min(20 * n, 90)
+            why = f"HTTP {e.code}"
+        except (urllib.error.URLError, TimeoutError) as e:
+            if n == tries:
+                raise
+            wait, why = min(5 * n, 30), type(e).__name__
+        print(f"{why}, waiting {wait} s (try {n} of {tries})", file=sys.stderr)
+        time.sleep(wait)
 
 
 def list_models():
@@ -44,8 +60,8 @@ def detail(model_id):
     """Per-repo call: siblings carry real blob sizes, which the list call omits."""
     try:
         return get(f"{API}/{model_id}?blobs=true")
-    except urllib.error.HTTPError as e:
-        print(f"warn: {model_id} -> HTTP {e.code}", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError) as e:
+        print(f"error: {model_id} -> {e}", file=sys.stderr)
         return None
 
 
@@ -123,6 +139,10 @@ def main():
         if d:
             d["downloads"] = m.get("downloads", 0)
             full.append(d)
+
+    # A repository that could not be read must never just disappear from the index and its totals.
+    if not models or len(full) != len(models):
+        sys.exit(f"incomplete: read {len(full)} of {len(models)} repositories, nothing written")
 
     buckets = {"rocm": [], "nvfp4": [], "other": []}
     for m in full:
